@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#080d1e" />
+  <title>Last Train to 2027 — Our Family's 2026 Journey</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="scene-ticket">
+  <!-- Atmospheric Sky Backdrop -->
+  <div id="sky-backdrop" aria-hidden="true"></div>
+  <div id="aurora-layer" aria-hidden="true"></div>
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- Subtle Horizon Water / Reflection for Intro, Transition & Finale -->
+  <div id="lake-horizon" aria-hidden="true">
+    <div class="lake-shimmer"></div>
+  </div>
+
+  <!-- Top HUD (visible during coach journey & finale) -->
+  <header id="hud" class="hud hidden" aria-label="Journey controls">
+    <div class="hud-progress" id="progress-bars"></div>
+    <div class="hud-row">
+      <div class="hud-brand">
+        <span class="pulse-dot"></span>
+        <span>2026 &rarr; <strong>2027</strong></span>
+        <span class="hud-count" id="hud-count">1 / 19</span>
+      </div>
+      <div class="hud-actions">
+        <button id="btn-audio" class="icon-btn" type="button" title="Toggle music" aria-label="Toggle music">
+          <svg class="ic-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg class="ic-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+        <button id="btn-play" class="icon-btn" type="button" title="Play / Pause" aria-label="Play or Pause">
+          <svg class="ic-pause" viewBox="0 0 24 24" fill="currentColor">
+            <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+            <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+          </svg>
+          <svg class="ic-play" viewBox="0 0 24 24" fill="currentColor">
+            <polygon points="6,4 20,12 6,20"></polygon>
+          </svg>
+        </button>
+        <button id="btn-fullscreen" class="icon-btn" type="button" title="Fullscreen" aria-label="Fullscreen">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== SCENE 1: BOARDING TICKET ==================== -->
+  <section id="scene-ticket" class="scene active" aria-label="Boarding Ticket">
+    <div class="ticket-wrap">
+      <div class="ticket-card" id="ticket-card">
+        <div class="ticket-top">
+          <div class="ticket-badge">
+            <span class="star-glyph">&#10022;</span>
+            <span>MIDNIGHT SPECIAL • EXPRESS</span>
+          </div>
+          <h1 class="ticket-title">Last train to<br /><span class="ticket-year">2027</span></h1>
+          <div class="ticket-route">
+            <span>KHATU DHAM • JAN 1</span>
+            <span class="route-line"><i></i><b></b></span>
+            <span>DEC 31 • 2027</span>
+          </div>
+          <div class="ticket-grid">
+            <div class="t-field">
+              <span class="t-label">PASSENGER</span>
+              <span class="t-value" id="ticket-passenger">Gaurav &amp; Family</span>
+            </div>
+            <div class="t-field">
+              <span class="t-label">DEPARTS</span>
+              <span class="t-value" id="ticket-departs">31 Dec 2026 • 11:59 PM</span>
+            </div>
+            <div class="t-field">
+              <span class="t-label">SERVING</span>
+              <span class="t-value">19 Memories • Jan–Dec</span>
+            </div>
+            <div class="t-field">
+              <span class="t-label">PLATFORM</span>
+              <span class="t-value">Love &amp; Gratitude</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ticket-tear-line" aria-hidden="true">
+          <span class="notch left"></span>
+          <span class="dashes"></span>
+          <span class="notch right"></span>
+        </div>
+
+        <div class="ticket-stub" id="ticket-stub">
+          <div class="stub-meta">
+            <div>
+              <strong>With Love From Gaurav</strong>
+              <small>Jai Shree Shyam • Best of 2026</small>
+            </div>
+            <div class="barcode" aria-hidden="true"></div>
+          </div>
+          <button id="btn-tear" class="tear-btn" type="button">
+            <span>Tear the Ticket &amp; Board</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M5 12h14M13 6l6 6-6 6"></path>
+            </svg>
+          </button>
+          <p class="ticket-hint">Sound &amp; gentle snowfall included &bull; Works offline</p>
+        </div>
+      </div>
+
+      <!-- Mini glowing train gliding along bottom of ticket scene -->
+      <div class="mini-train-track" aria-hidden="true">
+        <div class="mini-train">
+          <div class="mini-coach"><span></span><span></span><span></span></div>
+          <div class="mini-coach"><span></span><span></span><span></span></div>
+          <div class="mini-engine">
+            <span class="engine-win"></span>
+            <span class="engine-label">2027</span>
+            <span class="engine-beam"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SCENE 2: CINEMATIC INTRO ==================== -->
+  <section id="scene-intro" class="scene" aria-label="Introduction">
+    <div class="intro-content">
+      <div class="intro-eyebrow">A FILM FOR MY FAMILY • 2026 RECAP</div>
+      <h2 class="intro-title">The last train<br />of 2026</h2>
+      <p class="intro-subtitle">Every coach holds a blessing, a smile, a memory.</p>
+
+      <div class="intro-train-stage" aria-hidden="true">
+        <div class="express-train">
+          <div class="ex-coach"><i class="w"></i><i class="w"></i><i class="w"></i></div>
+          <div class="ex-coach"><i class="w"></i><i class="w"></i><i class="w"></i></div>
+          <div class="ex-coach"><i class="w"></i><i class="w"></i><i class="w"></i></div>
+          <div class="ex-engine">
+            <div class="ex-nose"></div>
+            <div class="ex-cab-win"></div>
+            <div class="ex-tag">2027</div>
+            <div class="ex-headlight"></div>
+          </div>
+        </div>
+        <div class="ex-rail"></div>
+      </div>
+
+      <button id="btn-start-journey" class="start-pill" type="button">
+        <span>Begin From 1 Jan • Khatu Shyam Darshan</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M5 12h14M13 6l6 6-6 6"></path>
+        </svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- ==================== SCENE 3: TRAIN COACH JOURNEY ==================== -->
+  <section id="scene-coaches" class="scene" aria-label="2026 Memory Coaches">
+    <div class="coach-stage" id="coach-stage">
+      <!-- Top Title Area -->
+      <div class="coach-header">
+        <div class="coach-date-chip" id="coach-date-chip">01 January 2026</div>
+        <h2 class="coach-month" id="coach-month">January</h2>
+        <p class="coach-tagline" id="coach-tagline"></p>
+      </div>
+
+      <!-- Horizontal Train Body with Side Coach Peeks -->
+      <div class="train-carriage-row">
+        <button class="neighbor-coach left" id="prev-peek" type="button" aria-label="Previous memory">
+          <span class="neighbor-label" id="prev-peek-label">INTRO</span>
+          <span class="neighbor-glow"></span>
+        </button>
+
+        <div class="active-carriage" id="active-carriage">
+          <div class="carriage-roof"></div>
+          <div class="carriage-plate">
+            <span class="plate-dot"></span>
+            <span id="carriage-badge">COACH 01 • JAN 01</span>
+            <span class="plate-dot"></span>
+          </div>
+
+          <!-- Warm Brass Window Frame -->
+          <div class="window-frame" id="window-frame" role="button" tabindex="0" title="Click to view full photo">
+            <div class="window-bg" id="window-bg"></div>
+            <img id="window-img" src="" alt="2026 memory" class="window-img" />
+            <div class="window-sheen" aria-hidden="true"></div>
+            <span class="zoom-chip" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="7"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              Zoom
+            </span>
+          </div>
+
+          <!-- Memory Title & Heartfelt Story -->
+          <div class="story-card">
+            <h3 class="story-title" id="story-title"></h3>
+            <p class="story-desc" id="story-desc"></p>
+          </div>
+          <div class="carriage-undercarriage" aria-hidden="true">
+            <span class="wheel"></span>
+            <span class="rail-spark"></span>
+            <span class="wheel"></span>
+          </div>
+        </div>
+
+        <button class="neighbor-coach right" id="next-peek" type="button" aria-label="Next memory">
+          <span class="neighbor-label" id="next-peek-label">JAN 01</span>
+          <span class="neighbor-glow"></span>
+        </button>
+      </div>
+
+      <!-- Moving Railway Track -->
+      <div class="railway-bed" aria-hidden="true">
+        <div class="rail-sleepers"></div>
+        <div class="rail-steel"></div>
+      </div>
+
+      <!-- Bottom Playback & Station Controls -->
+      <div class="journey-controls">
+        <div class="station-dots" id="station-dots" role="tablist" aria-label="Jump to memory"></div>
+        <div class="nav-buttons">
+          <button id="btn-prev" class="nav-btn" type="button">&larr; Prev</button>
+          <span class="tap-hint" id="tap-hint">Tap photo to zoom &bull; Space to pause</span>
+          <button id="btn-next" class="nav-btn primary" type="button">Next &rarr;</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SCENE 4: NEXT STOP 2027 TRANSITION ==================== -->
+  <section id="scene-transition" class="scene" aria-label="Arriving in 2027">
+    <div class="transition-content">
+      <div class="transition-eyebrow">ALL 19 COACHES ARRIVING</div>
+      <h2 class="transition-title">Next stop<span class="dots">...</span><br /><strong>2027</strong></h2>
+      <div class="montage-strip-wrap" aria-hidden="true">
+        <div class="montage-train" id="montage-train"></div>
+      </div>
+      <p class="transition-note">Carrying every blessing, laugh &amp; prayer into the new year &#10052;</p>
+    </div>
+  </section>
+
+  <!-- ==================== SCENE 5: SNOWY HAPPY NEW YEAR 2027 FINALE ==================== -->
+  <section id="scene-finale" class="scene" aria-label="Happy New Year 2027">
+    <div class="finale-scroll">
+      <div class="finale-hero">
+        <div class="finale-badge">
+          <span>&#10052;</span>
+          <span id="wish-eyebrow">NEXT STOP • 01 JANUARY 2027</span>
+          <span>&#10052;</span>
+        </div>
+        <div class="finale-year" aria-hidden="true">2027</div>
+        <h2 class="finale-headline" id="wish-headline">Happy New Year 2027</h2>
+        <p class="finale-subline" id="wish-subline"></p>
+
+        <div class="wish-card">
+          <div class="wish-lines" id="wish-lines"></div>
+          <div class="wish-divider"><span>&#10022;</span></div>
+          <p class="wish-hindi" id="wish-hindi"></p>
+          <p class="wish-sign">— With endless love, Gaurav</p>
+        </div>
+
+        <!-- Distant illuminated train cruising behind wishes -->
+        <div class="finale-train-wrap" aria-hidden="true">
+          <div class="finale-train" id="finale-train"></div>
+          <div class="finale-rail"></div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="finale-actions">
+          <button id="btn-download-card" class="action-btn gold" type="button">
+            &#11015; Save 2027 Wish Card
+          </button>
+          <button id="btn-snow-boost" class="action-btn frost" type="button">
+            &#10052; Extra Snowfall
+          </button>
+          <button id="btn-replay" class="action-btn ghost" type="button">
+            &#8634; Replay Journey
+          </button>
+        </div>
+      </div>
+
+      <!-- Polaroid Memory Wall (All 19 photos) -->
+      <div class="wall-section">
+        <h3 class="wall-title">Our 2026 Family Wall</h3>
+        <p class="wall-sub">Click any memory to open it full screen &bull; Jan to Dec 2026</p>
+        <div class="polaroid-grid" id="polaroid-grid"></div>
+      </div>
+
+      <footer class="finale-footer">
+        <p>Made with love for my family &bull; Jai Shree Shyam &bull; Here's to a bright 2027 &#10052;&#10024;</p>
+      </footer>
+    </div>
+  </section>
+
+  <!-- ==================== FULLSCREEN PHOTO LIGHTBOX ==================== -->
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Full photo view">
+    <button id="lb-close" class="lb-close" type="button" aria-label="Close photo">&times;</button>
+    <button id="lb-prev" class="lb-nav prev" type="button" aria-label="Previous photo">&#8249;</button>
+    <div class="lb-content">
+      <img id="lb-img" src="" alt="Full view" />
+      <div class="lb-caption">
+        <div class="lb-date" id="lb-date"></div>
+        <h4 id="lb-title"></h4>
+        <p id="lb-desc"></p>
+      </div>
+    </div>
+    <button id="lb-next" class="lb-nav next" type="button" aria-label="Next photo">&#8250;</button>
+  </div>
+
+  <!-- Toast feedback -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="memories.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
